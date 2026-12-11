@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF PRO COMMAND PANEL | ইস্পোর্টস ও গেমার ইউটিলিটি</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090c12;
+      --card-bg: #111722;
+      --card-elevated: #182131;
+      --accent: #ff6b00;
+      --accent-glow: rgba(255, 107, 0, 0.35);
+      --amber: #ffb800;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f1f5f9;
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(255, 107, 0, 0.09), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(255, 184, 0, 0.07), transparent 35%);
+      min-height: 100vh;
+    }
+    .font-cyber {
+      font-family: 'Orbitron', 'Hind Siliguri', sans-serif;
+    }
+    .cyber-card {
+      background: linear-gradient(145deg, #121824 0%, #0d121b 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .cyber-card:hover {
+      border-color: rgba(255, 107, 0, 0.35);
+    }
+    .glow-border {
+      border: 1px solid rgba(255, 107, 0, 0.5);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b00 0%, #e04800 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(255, 107, 0, 0.5);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .nav-tab {
+      transition: all 0.2s ease;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-tab.active {
+      background: rgba(255, 107, 0, 0.14);
+      color: #ff852b;
+      border-bottom-color: #ff6b00;
+    }
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ff6b00;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 107, 0, 0.8);
+      border: 2px solid #fff;
+    }
+    /* HUD Screen Simulation */
+    .hud-screen {
+      background: radial-gradient(circle at center, #1b2638 0%, #0b1019 100%);
+      border: 2px solid #293548;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .hud-btn-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+    }
+    .hud-btn-node:active, .hud-btn-node.dragging {
+      cursor: grabbing;
+      z-index: 30;
+    }
+    .hud-btn-node.selected-hud {
+      outline: 2px solid #ffb800;
+      box-shadow: 0 0 16px rgba(255, 184, 0, 0.75);
+      z-index: 25;
+    }
+    .hud-btn-node:hover {
+      z-index: 22;
+    }
+    /* Aim Arena */
+    .aim-arena {
+      background-image: 
+        linear-gradient(rgba(255, 107, 0, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 107, 0, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-color: #080b10;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    .target-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      animation: popTarget 0.16s ease-out;
+    }
+    @keyframes popTarget {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.4; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    /* Hide scrollbar for horizontal nav */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-500 selection:text-white pb-12">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 border border-orange-500/70 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium transition-all">
+    <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping"></span>
+    <span id="toastMsg">সম্পন্ন হয়েছে!</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-[#090c12]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/25">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-cyber text-lg sm:text-xl font-extrabold tracking-wider text-white">FF PRO <span class="text-orange-500">COMMAND</span></h1>
+            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">v4.0 ESPORTS</span>
+          </div>
+          <p class="text-xs text-slate-400">সেন্সিভিটি, ভিজ্যুয়াল HUD, স্কোয়াড ও টুর্নামেন্ট ইউটিলিটি</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ১০০% নিরাপদ ও বৈধ টুল
+        </span>
+        <button onclick="resetAllData()" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-red-950/60 text-slate-300 hover:text-red-300 border border-slate-700 transition">
+          রিসেট ডেটা
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 flex overflow-x-auto no-scrollbar gap-1 border-t border-slate-800/50">
+      <button onclick="switchTab('tab-sens', this)" class="nav-tab active whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 flex items-center gap-2">
+        🎯 সেন্সিভিটি ল্যাব
+      </button>
+      <button onclick="switchTab('tab-hud', this)" class="nav-tab whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 flex items-center gap-2">
+        🎮 ভিজ্যুয়াল HUD ও এইম ড্রিল
+      </button>
+      <button onclick="switchTab('tab-weapons', this)" class="nav-tab whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 flex items-center gap-2">
+        🔫 ওয়েপন ও ড্র্যাগ গাইড
+      </button>
+      <button onclick="switchTab('tab-squad', this)" class="nav-tab whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 flex items-center gap-2">
+        🏆 স্কোয়াড ও টুর্নামেন্ট পয়েন্ট
+      </button>
+      <button onclick="switchTab('tab-combo', this)" class="nav-tab whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 flex items-center gap-2">
+        ⚡ ক্যারেক্টার কম্বো বিল্ডার
+      </button>
+      <button onclick="switchTab('tab-creator', this)" class="nav-tab whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 flex items-center gap-2">
+        🎬 কন্টেন্ট ও কাস্টম রুম হাব
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- ==================== TAB 1: SENSITIVITY LAB ==================== -->
+    <section id="tab-sens" class="tab-section space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Config Box -->
+        <div class="lg:col-span-5 cyber-card rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="text-orange-500">⚙️</span> ডিভাইস ও খেলার ধরন
+            </h2>
+            <span class="text-xs text-slate-400">0 – 200 স্কেল</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">ডিভাইস RAM ক্যাপাসিটি</label>
+              <select id="sens-ram" onchange="generateSensitivity()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-orange-500 outline-none">
+                <option value="low">2 GB – 4 GB RAM (লো-এন্ড / বাজেট ফোন)</option>
+                <option value="mid" selected>6 GB – 8 GB RAM (মিড-রেঞ্জ গেমিং)</option>
+                <option value="high">12 GB+ / ফ্ল্যাগশিপ বা iOS ডিভাইস</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">স্ক্রিন রিফ্রেশ রেট (Refresh Rate)</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setHz('60', this)" class="hz-btn py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300">60 Hz</button>
+                <button type="button" onclick="setHz('90', this)" class="hz-btn py-2 rounded-xl text-xs font-bold border border-orange-500 bg-orange-500/20 text-orange-400">90 Hz</button>
+                <button type="button" onclick="setHz('120', this)" class="hz-btn py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300">120 Hz+</button>
+              </div>
+              <input type="hidden" id="sens-hz" value="90" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">খেলার স্টাইল (Playstyle)</label>
+              <select id="sens-style" onchange="generateSensitivity()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-orange-500 outline-none">
+                <option value="onetap">ওয়ান-ট্যাপ ও ক্লোজ রাশ (M1887 / Desert Eagle)</option>
+                <option value="balanced" selected>ব্যালেন্সড অল-রাউন্ডার (AR + SMG)</option>
+                <option value="sniper">লং-রেঞ্জ ও ডাবল স্নাইপার (AWM / M82B)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-300">ফায়ার বাটন সাইজ (Fire Button)</span>
+                <span id="fireBtnLabel" class="text-orange-400 font-cyber">46%</span>
+              </div>
+              <input type="range" id="sens-fire" min="20" max="80" value="46" oninput="updateFireBtn(this.value)" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>20% (ফাস্ট ড্র্যাগ)</span>
+                <span>50% (মিডিয়াম)</span>
+                <span>80% (বড় বাটন)</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="generateSensitivity(true)" class="w-full btn-primary py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+            ⚡ অটো প্রো সেন্সিভিটি তৈরি করুন
+          </button>
+        </div>
+
+        <!-- Right Interactive Sliders & Presets -->
+        <div class="lg:col-span-7 cyber-card rounded-2xl p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">কাস্টমাইজেবল সেন্সিভিটি স্লাইডার</h2>
+              <p class="text-xs text-slate-400">আপনার টাচ রেসপন্স অনুযায়ী মানগুলো সূক্ষ্মভাবে টিউন করুন</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="copySensitivity()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-orange-400 border border-orange-500/30 transition">
+                📋 কপি সেটিংস
+              </button>
+              <button onclick="saveSensPreset()" class="px-3.5 py-2 rounded-xl btn-primary text-xs">
+                💾 প্রিসেট সেভ
+              </button>
+            </div>
+          </div>
+
+          <div id="sensSlidersContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Sliders injected by JS -->
+          </div>
+
+          <!-- Saved Presets List -->
+          <div class="pt-3 border-t border-slate-800">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">সংরক্ষিত প্রিসেটসমূহ (Saved Profiles)</h3>
+            <div id="savedPresetsList" class="flex flex-wrap gap-2">
+              <!-- Presets injected by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VISUAL HUD & AIM TRAINER ==================== -->
+    <section id="tab-hud" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Visual HUD Inspector -->
+        <div class="lg:col-span-7 cyber-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-white">ভিজ্যুয়াল কাস্টম HUD স্টুডিও</h2>
+              <p class="text-xs text-slate-400">সব বাটন ড্র্যাগ করে সরান, সাইজ ও অপাসিটি ঠিক করুন এবং সেভ করুন</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button onclick="applyFingerPreset('2finger', this)" class="hud-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white">2F</button>
+              <button onclick="applyFingerPreset('3finger', this)" class="hud-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">3F</button>
+              <button onclick="applyFingerPreset('4finger', this)" class="hud-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">4F</button>
+              <button onclick="saveCustomHudLayout()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">সেভ</button>
+              <button onclick="resetCurrentFingerPreset()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">রিসেট</button>
+            </div>
+          </div>
+
+          <!-- Interactive Mobile Screen Preview (Icon-only buttons, zero text labels inside buttons) -->
+          <div id="hudCanvas" class="hud-screen w-full aspect-[16/9] rounded-2xl shadow-inner">
+            <div id="hudNodes"></div>
+          </div>
+
+          <!-- Selected Button Properties Bar -->
+          <div id="hudInspectorBar" class="p-3.5 rounded-xl bg-slate-900/95 border border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span id="hudSelectedIconBadge" class="w-8 h-8 rounded-lg bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400"></span>
+                <div>
+                  <div id="hudSelectedTitle" class="text-sm font-bold text-white">বাটন নির্বাচন করুন</div>
+                  <div id="hudSelectedCoords" class="font-cyber text-[11px] text-slate-400">X: --% | Y: --%</div>
+                </div>
+              </div>
+              <select id="hudButtonSelector" onchange="selectHudButton(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-orange-500">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-300">সাইজ (Size)</span>
+                  <span id="hudSizeVal" class="font-cyber text-orange-400">100%</span>
+                </div>
+                <input id="hudSizeSlider" type="range" min="55" max="155" value="100" oninput="updateSelectedHudProp('scale', this.value)" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-300">অপাসিটি (Opacity)</span>
+                  <span id="hudOpacityVal" class="font-cyber text-amber-400">85%</span>
+                </div>
+                <input id="hudOpacitySlider" type="range" min="20" max="100" value="85" oninput="updateSelectedHudProp('opacity', this.value)" />
+              </div>
+            </div>
+            <p id="hudSelectedTip" class="text-xs text-slate-400 border-t border-slate-800/80 pt-2"></p>
+          </div>
+        </div>
+
+        <!-- Aim Reaction Mini-Game, Gloo/Drag Trainer & Practice Timer -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Aim Trainer -->
+          <div class="cyber-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-white">🎯 রিফ্লেক্স ও এইম মিনি-ড্রিল</h3>
+                <p class="text-xs text-slate-400">টার্গেটে দ্রুত ট্যাপ করে আপনার রিফ্লেক্স মাপুন</p>
+              </div>
+              <button id="aimStartBtn" onclick="toggleAimDrill()" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs">
+                শুরু করুন
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+              <div>
+                <div class="text-[11px] text-slate-400">হিট স্কোর</div>
+                <div id="aimHits" class="font-cyber text-base font-bold text-orange-400">0</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">নির্ভুলতা (Acc)</div>
+                <div id="aimAcc" class="font-cyber text-base font-bold text-emerald-400">100%</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">গড় রিফ্লেক্স</div>
+                <div id="aimReaction" class="font-cyber text-base font-bold text-amber-400">-- ms</div>
+              </div>
+            </div>
+
+            <div id="aimArena" onclick="missAimClick(event)" class="aim-arena w-full h-40 rounded-xl border border-slate-800 relative overflow-hidden flex items-center justify-center">
+              <span id="aimPlaceholder" class="text-xs text-slate-500 text-center px-4">
+                "শুরু করুন" বাটনে ক্লিক করে ১৫ সেকেন্ডের এইম চ্যালেঞ্জ শুরু করুন
+              </span>
+            </div>
+          </div>
+
+          <!-- Gloo Wall & Drag-Headshot Speed / Timing Trainer -->
+          <div class="cyber-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-white">🧱 গ্লু-ওয়াল ও ড্র্যাগ টাইমিং ট্রেনার</h3>
+                <p class="text-xs text-slate-400">ড্র্যাগ (উপরে টান/ট্যাপ) করার পর দ্রুত গ্লু-ওয়াল রিলিজ করুন</p>
+              </div>
+              <span id="glooBestBadge" class="text-[11px] font-cyber font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                Best: -- ms
+              </span>
+            </div>
+
+            <div id="glooPad"
+                 onmousedown="startGlooDragCycle(event)"
+                 onmouseup="completeGlooPlacementCycle(event)"
+                 ontouchstart="startGlooDragCycle(event)"
+                 ontouchend="completeGlooPlacementCycle(event)"
+                 class="w-full h-32 rounded-xl bg-slate-950 border-2 border-dashed border-orange-500/40 hover:border-orange-500 flex flex-col items-center justify-center text-center px-4 cursor-pointer select-none transition">
+              <div id="glooStageLabel" class="text-sm font-bold text-orange-400">১. চেপে ধরে উপরে ড্র্যাগ করুন (বা ট্যাপ/হোল্ড)</div>
+              <div id="glooSubLabel" class="text-xs text-slate-400 mt-1">ছেড়ে দিলেই গ্লু-ওয়াল প্লেসমেন্ট টাইমিং রেকর্ড হবে</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+              <div>
+                <div class="text-[11px] text-slate-400">সর্বশেষ স্পিড</div>
+                <div id="glooLastMs" class="font-cyber text-sm font-bold text-white">-- ms</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">কম্বো স্ট্রিক</div>
+                <div id="glooStreak" class="font-cyber text-sm font-bold text-emerald-400">0</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">রেটিং</div>
+                <div id="glooGrade" class="text-xs font-bold text-amber-400 mt-0.5">প্রস্তুত</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 15-Min Training Ground Countdown -->
+          <div class="cyber-card rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-orange-400 font-bold">ডেইলি ওয়ার্ম-আপ টাইমার</span>
+              <div id="drillTimerDisplay" class="font-cyber text-2xl font-extrabold text-white mt-0.5">15:00</div>
+              <p class="text-[11px] text-slate-400">ট্রেনিং গ্রাউন্ড ড্র্যাগ ও গ্লু-ওয়াল প্র্যাকটিস</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="timerToggleBtn" onclick="togglePracticeTimer()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                স্টার্ট
+              </button>
+              <button onclick="resetPracticeTimer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+                রিসেট
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2.5: WEAPON DAMAGE & DRAG GUIDE ==================== -->
+    <section id="tab-weapons" class="tab-section hidden space-y-6">
+      <div class="cyber-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">🔫 ওয়েপন ড্যামেজ, রেঞ্জ ও ড্র্যাগ গাইড</h2>
+            <p class="text-xs text-slate-400">জনপ্রিয় ফ্রি ফায়ার অস্ত্রের রেঞ্জ, ড্র্যাগ কৌশল এবং হেডশট টিপস</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="filterWeapons('ALL', this)" class="wpn-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white">সব গান</button>
+            <button onclick="filterWeapons('SMG/SG', this)" class="wpn-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700">SMG ও শটগান</button>
+            <button onclick="filterWeapons('AR/MR', this)" class="wpn-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700">AR ও মার্কসম্যান</button>
+            <button onclick="filterWeapons('SNIPER', this)" class="wpn-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700">স্নাইপার</button>
+          </div>
+        </div>
+
+        <div id="weaponGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Weapon cards injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SQUAD & TOURNAMENT POINTS ==================== -->
+    <section id="tab-squad" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Squad Roster Manager -->
+        <div class="lg:col-span-5 cyber-card rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-bold text-white border-b border-slate-800 pb-3">🛡️ স্কোয়াড রোস্টার ম্যানেজার</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="sq-ign" type="text" placeholder="প্লেয়ার IGN (যেমন: BDxShadow)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+            <input id="sq-uid" type="text" placeholder="UID (ঐচ্ছিক)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+            <select id="sq-role" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500">
+              <option value="Rusher / Fragger">Rusher / Fragger</option>
+              <option value="IGL (Leader)">IGL (Leader)</option>
+              <option value="Sniper / Support">Sniper / Support</option>
+              <option value="Grenadier / Flanker">Grenadier / Flanker</option>
+            </select>
+          </div>
+          <button onclick="addSquadMember()" class="w-full btn-primary py-2.5 rounded-xl text-sm">
+            + স্কোয়াডে যুক্ত করুন
+          </button>
+
+          <div id="squadList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+            <!-- Squad members injected by JS -->
+          </div>
+        </div>
+
+        <!-- BR Tournament Points Calculator -->
+        <div class="lg:col-span-7 cyber-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">🏆 টুর্নামেন্ট পয়েন্ট ক্যালকুলেটর (BR)</h2>
+              <p class="text-xs text-slate-400">অফিসিয়াল ফ্রি ফায়ার পয়েন্ট সিস্টেম অনুযায়ী অটো র‍্যাঙ্কিং</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="copyLeaderboard()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-orange-400 border border-orange-500/30">
+                📋 রেজাল্ট কপি
+              </button>
+              <button onclick="clearTournament()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-red-950/60 text-xs font-semibold text-slate-300">
+                ক্লিয়ার
+              </button>
+            </div>
+          </div>
+
+          <!-- Add Team Match Score -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+            <input id="tm-name" type="text" placeholder="টিমের নাম (যেমন: Team Tiger)" class="sm:col-span-5 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+            <select id="tm-pos" class="sm:col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-orange-500">
+              <option value="12">১ম স্থান / Booyah (12 pts)</option>
+              <option value="9">২য় স্থান (9 pts)</option>
+              <option value="8">৩য় স্থান (8 pts)</option>
+              <option value="7">৪র্থ স্থান (7 pts)</option>
+              <option value="6">৫ম স্থান (6 pts)</option>
+              <option value="5">৬ষ্ঠ স্থান (5 pts)</option>
+              <option value="4">৭ম স্থান (4 pts)</option>
+              <option value="3">৮ম স্থান (3 pts)</option>
+              <option value="2">৯ম স্থান (2 pts)</option>
+              <option value="1">১০ম স্থান (1 pt)</option>
+              <option value="0">১১–১২তম স্থান (0 pt)</option>
+            </select>
+            <input id="tm-kills" type="number" min="0" max="50" placeholder="কিল (1pt/kill)" class="sm:col-span-3 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+            <button onclick="addTournamentResult()" class="sm:col-span-12 btn-primary py-2 rounded-lg text-xs">
+              + ম্যাচ স্কোর যোগ করুন (একই টিম হলে পয়েন্ট যোগ হবে)
+            </button>
+          </div>
+
+          <!-- Leaderboard Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-xs text-slate-400">
+                  <th class="py-2.5 px-2">#</th>
+                  <th class="py-2.5 px-2">টিমের নাম</th>
+                  <th class="py-2.5 px-2 text-center">Booyah</th>
+                  <th class="py-2.5 px-2 text-center">প্লেসমেন্ট</th>
+                  <th class="py-2.5 px-2 text-center">কিল</th>
+                  <th class="py-2.5 px-2 text-right">মোট পয়েন্ট</th>
+                  <th class="py-2.5 px-2"></th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody" class="text-sm divide-y divide-slate-800/60">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CHARACTER COMBO BUILDER ==================== -->
+    <section id="tab-combo" class="tab-section hidden space-y-6">
+      <div class="cyber-card rounded-2xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">⚡ মেটা ক্যারেক্টার স্কিল কম্বো বিল্ডার</h2>
+            <p class="text-xs text-slate-400">১টি Active এবং ৩টি Passive স্কিল বেছে নিয়ে আপনার পারফেক্ট লোডআউট তৈরি করুন</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="applyMetaPreset('cs_rush')" class="px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 text-orange-400 border border-orange-500/30 text-xs font-bold">
+              🔥 CS রাশ প্রিসেট
+            </button>
+            <button onclick="applyMetaPreset('br_rank')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-xs font-bold">
+              🗺️ BR র‍্যাঙ্ক পুশ
+            </button>
+            <button onclick="applyMetaPreset('sniper_pro')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 text-xs font-bold">
+              🎯 স্নাইপার স্পেশাল
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Active Skill -->
+          <div class="p-4 rounded-xl bg-gradient-to-b from-orange-950/40 to-slate-900 border border-orange-500/40 space-y-2.5">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500 text-white">Active Skill</span>
+            <select id="skill-active" onchange="renderComboSummary()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+              <option value="Tatsuya">Tatsuya (দ্রুত ড্যাশ ও রাশ)</option>
+              <option value="Alok">DJ Alok (হিলিং + মুভমেন্ট স্পিড)</option>
+              <option value="Orion">Orion (ক্রিমসন এনার্জি শিল্ড)</option>
+              <option value="Chrono">Chrono (টাইম টার্নার প্রোটেকশন)</option>
+              <option value="Wukong">Wukong (বুশ ট্রান্সফরমেশন)</option>
+              <option value="Dimitri">Dimitri (সেলফ-রিভাইভ হিলিং জোন)</option>
+            </select>
+            <p id="desc-active" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <!-- Passive 1 -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">Passive Slot 1</span>
+            <select id="skill-p1" onchange="renderComboSummary()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+              <option value="Kelly">Kelly (অতিরিক্ত স্প্রিন্ট গতি)</option>
+              <option value="Hayato">Hayato (HP কমলে আর্মার পেনিট্রেশন)</option>
+              <option value="Moco">Moco (শত্রুর অবস্থান ট্যাগিং)</option>
+              <option value="Jota">Jota (শত্রু নক করলে HP রিকভারি)</option>
+              <option value="Luna">Luna (ফায়ার রেট ও মুভমেন্ট বৃদ্ধি)</option>
+              <option value="Maxim">Maxim (দ্রুত মেডি কিট ও মাশরুম)</option>
+            </select>
+            <p id="desc-p1" class="text-xs text-slate-400 leading-relaxed"></p>
+          </div>
+
+          <!-- Passive 2 -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">Passive Slot 2</span>
+            <select id="skill-p2" onchange="renderComboSummary()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+              <option value="Hayato" selected>Hayato (আর্মার পেনিট্রেশন)</option>
+              <option value="Kelly">Kelly (অতিরিক্ত স্প্রিন্ট গতি)</option>
+              <option value="Moco">Moco (শত্রুর অবস্থান ট্যাগিং)</option>
+              <option value="Jota">Jota (নক করলে HP রিকভারি)</option>
+              <option value="Luna">Luna (ফায়ার রেট বৃদ্ধি)</option>
+              <option value="Rafael">Rafael (স্নাইপার সাইলেন্সার ও দ্রুত ব্লিড)</option>
+            </select>
+            <p id="desc-p2" class="text-xs text-slate-400 leading-relaxed"></p>
+          </div>
+
+          <!-- Passive 3 -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">Passive Slot 3</span>
+            <select id="skill-p3" onchange="renderComboSummary()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+              <option value="Moco" selected>Moco (শত্রুর অবস্থান ট্যাগিং)</option>
+              <option value="Maxim">Maxim (দ্রুত মেডি কিট ব্যবহার)</option>
+              <option value="Jota">Jota (নক করলে HP রিকভারি)</option>
+              <option value="Luna">Luna (ফায়ার রেট বৃদ্ধি)</option>
+              <option value="Maro">Maro (দূরত্ব অনুযায়ী ড্যামেজ বৃদ্ধি)</option>
+              <option value="Nairi">Nairi (গ্লু-ওয়াল মজবুত ও হিলিং)</option>
+            </select>
+            <p id="desc-p3" class="text-xs text-slate-400 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Pet & Loadout Bar -->
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-4 text-sm">
+            <div>
+              <span class="text-slate-400 text-xs block">প্রস্তাবিত পেট (Pet):</span>
+              <select id="skill-pet" onchange="renderComboSummary()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-amber-400 font-bold mt-1">
+                <option value="Mr. Waggor (অতিরিক্ত গ্লু-ওয়াল)">Mr. Waggor (গ্লু-ওয়াল)</option>
+                <option value="Falco (দ্রুত ল্যান্ডিং স্পিড)">Falco (BR ল্যান্ডিং)</option>
+                <option value="Rockie (Active স্কিল কুলডাউন কমায়)">Rockie (কুলডাউন রিডাকশন)</option>
+                <option value="Beastón (গ্রেনেড ছোঁড়ার দূরত্ব বৃদ্ধি)">Beastón (গ্রেনেড রেঞ্জ)</option>
+              </select>
+            </div>
+            <div>
+              <span class="text-slate-400 text-xs block">লোডআউট আইটেম:</span>
+              <select id="skill-loadout" onchange="renderComboSummary()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-emerald-400 font-bold mt-1">
+                <option value="Bonfire (ক্লোজ ফাইট হিলিং)">Bonfire</option>
+                <option value="Pocket Market (CS এক্সট্রা আইটেম)">Pocket Market</option>
+                <option value="Secret Clue / Scanner">Scanner / Secret Clue</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="copyComboBuild()" class="btn-primary px-4 py-2.5 rounded-xl text-xs">
+            📋 কম্বো বিল্ড কপি করুন
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: CREATOR & CUSTOM ROOM HUB ==================== -->
+    <section id="tab-creator" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Custom Room Checklist -->
+        <div class="lg:col-span-6 cyber-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-lg font-bold text-white">⚔️ কাস্টম রুম (1v1 / 4v4) চেকলিস্ট</h2>
+            <button onclick="resetRoomChecklist()" class="text-xs text-orange-400 hover:underline">আনচেক সব</button>
+          </div>
+          <div id="roomChecklist" class="space-y-2.5">
+            <!-- Checklist items injected by JS -->
+          </div>
+        </div>
+
+        <!-- Title Generator & Personal Notes -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="cyber-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">🎬 ইউটিউব / শর্টস টাইটেল জেনারেটর</h3>
+              <button onclick="generateVideoTitle()" class="btn-primary px-3 py-1.5 rounded-xl text-xs">
+                নতুন আইডিয়া
+              </button>
+            </div>
+            <div id="videoTitleBox" class="p-3.5 rounded-xl bg-slate-950 border border-orange-500/30 text-sm text-amber-300 font-medium">
+              "ONE TAP GOD 🔥 | M1887 & Desert Eagle Insane Highlights | Free Fire Montage"
+            </div>
+          </div>
+
+          <div class="cyber-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">📝 ব্যক্তিগত গেমিং ও স্ট্র্যাটেজি নোট</h3>
+              <button onclick="savePersonalNote()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                নোট সেভ করুন
+              </button>
+            </div>
+            <textarea id="personalNotes" rows="5" placeholder="এখানে আপনার কাস্টম রুম পাসওয়ার্ড, গিল্ড নিয়মাবলি, বা টুর্নামেন্ট শিডিউল লিখে রাখুন..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-200 outline-none focus:border-orange-500"></textarea>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Custom Room & Scrim Match Timer + Drop Spot Planner -->
+      <div class="cyber-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">🗺️ কাস্টম রুম / স্ক্রিম টাইমার ও ড্রপ স্পট প্ল্যানার</h2>
+            <p class="text-xs text-slate-400">ম্যাপ বেছে নিয়ে হট-ড্রপ বা সেফ রোটেশন স্পট পিন করুন এবং ম্যাচ/রাউন্ড টাইমার চালান</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="selectMap('Bermuda', this)" class="map-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white">Bermuda</button>
+            <button onclick="selectMap('Purgatory', this)" class="map-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700">Purgatory</button>
+            <button onclick="selectMap('Alpine', this)" class="map-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700">Alpine</button>
+            <button onclick="selectMap('Nexterra', this)" class="map-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700">Nexterra</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Interactive Tactical Map Radar -->
+          <div class="lg:col-span-7 space-y-2">
+            <div id="tacticalMapBoard" onclick="placeDropSpotMarker(event)" class="relative w-full h-56 rounded-2xl bg-gradient-to-br from-emerald-950/50 via-slate-900 to-cyan-950/40 border border-slate-700 overflow-hidden cursor-crosshair">
+              <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 20px 20px;"></div>
+              <div class="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-md bg-slate-950/80 border border-slate-700 text-[11px] font-bold text-orange-400">
+                MAP: <span id="activeMapName">Bermuda</span>
+              </div>
+              <div class="absolute bottom-2.5 right-3 px-2.5 py-0.5 rounded-md bg-slate-950/80 text-[10px] text-slate-400">
+                ম্যাপে ক্লিক করে ড্রপ/রোটেশন স্পট যোগ করুন
+              </div>
+              <div id="mapMarkersLayer"></div>
+            </div>
+            <div id="dropSpotList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Scrim / Match Clock & Round Counter -->
+          <div class="lg:col-span-5 p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-orange-400">স্ক্রিম / ম্যাচ কাউন্টডাউন</span>
+              <span class="text-xs text-slate-400">রাউন্ড: <b id="scrimRoundCount" class="font-cyber text-white">1</b></span>
+            </div>
+            <div id="scrimClockDisplay" class="font-cyber text-3xl font-extrabold text-white text-center py-2 rounded-xl bg-slate-900 border border-slate-800">
+              12:00
+            </div>
+            <div class="flex gap-2">
+              <button id="scrimStartBtn" onclick="toggleScrimClock()" class="flex-1 btn-primary py-2 rounded-xl text-xs">শুরু করুন</button>
+              <button onclick="nextScrimRound()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400">+ রাউন্ড</button>
+              <button onclick="resetScrimClock()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">রিসেট</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Disclaimer -->
+    <footer class="pt-4 border-t border-slate-800/70 text-center text-xs text-slate-500">
+      <p>দ্রষ্টব্য: <strong class="text-slate-400">FF Pro Command Panel</strong> একটি সম্পূর্ণ বৈধ গেমিং কম্প্যানিয়ন ও ইউটিলিটি ড্যাশবোর্ড। এটি গেমের কোনো ফাইল, মেমোরি বা অ্যান্টি-চিট সিস্টেমে হস্তক্ষেপ করে না—তাই আপনার গেম অ্যাকাউন্ট ১০০% নিরাপদ।</p>
+    </footer>
+
+  </main>
+
+  <script>
+    // ==================== STATE & INITIALIZATION ====================
+    const defaultSens = {
+      general: 172,
+      redDot: 162,
+      scope2x: 152,
+      scope4x: 140,
+      sniper: 112,
+      freeLook: 145
+    };
+
+    let currentSens = JSON.parse(localStorage.getItem('ff_pro_sens')) || { ...defaultSens };
+    let savedPresets = JSON.parse(localStorage.getItem('ff_pro_presets')) || [
+      { name: 'ওভারঅল ব্যালেন্সড', values: { general: 170, redDot: 160, scope2x: 150, scope4x: 138, sniper: 110, freeLook: 140 } },
+      { name: 'ওয়ান-ট্যাপ রাশ', values: { general: 192, redDot: 185, scope2x: 170, scope4x: 155, sniper: 120, freeLook: 160 } }
+    ];
+    let squadMembers = JSON.parse(localStorage.getItem('ff_pro_squad')) || [
+      { ign: 'BDxStriker', uid: '194827104', role: 'Rusher / Fragger' },
+      { ign: 'ShadowIGL', uid: '204819283', role: 'IGL (Leader)' }
+    ];
+    let tournamentTeams = JSON.parse(localStorage.getItem('ff_pro_tourney')) || [
+      { name: 'Team Bengal Tigers', booyah: 1, placePts: 12, kills: 14 },
+      { name: 'Dhaka Esports', booyah: 0, placePts: 9, kills: 11 }
+    ];
+
+    const sensLabels = [
+      { key: 'general', label: 'General (জেনারেল)' },
+      { key: 'redDot', label: 'Red Dot (রেড ডট)' },
+      { key: 'scope2x', label: '2x Scope (টু-এক্স স্কোপ)' },
+      { key: 'scope4x', label: '4x Scope (ফোর-এক্স স্কোপ)' },
+      { key: 'sniper', label: 'Sniper Scope (স্নাইপার)' },
+      { key: 'freeLook', label: 'Free Look (ফ্রি লুক)' }
+    ];
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(successMsg);
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // ==================== TAB 1: SENSITIVITY LAB ====================
+    function setHz(hz, btn) {
+      document.getElementById('sens-hz').value = hz;
+      document.querySelectorAll('.hz-btn').forEach(b => {
+        b.className = 'hz-btn py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300';
+      });
+      btn.className = 'hz-btn py-2 rounded-xl text-xs font-bold border border-orange-500 bg-orange-500/20 text-orange-400';
+      generateSensitivity(false);
+    }
+
+    function updateFireBtn(val) {
+      document.getElementById('fireBtnLabel').textContent = val + '%';
+    }
+
+    function renderSensSliders() {
+      const container = document.getElementById('sensSlidersContainer');
+      container.innerHTML = sensLabels.map(item => `
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold text-slate-300">${item.label}</span>
+            <span id="val-${item.key}" class="font-cyber text-sm font-bold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/30">${currentSens[item.key]}</span>
+          </div>
+          <input type="range" min="0" max="200" value="${currentSens[item.key]}" oninput="updateSingleSens('${item.key}', this.value)" />
+        </div>
+      `).join('');
+    }
+
+    function updateSingleSens(key, val) {
+      currentSens[key] = Number(val);
+      document.getElementById('val-' + key).textContent = val;
+      localStorage.setItem('ff_pro_sens', JSON.stringify(currentSens));
+    }
+
+    function generateSensitivity(notify = false) {
+      const ram = document.getElementById('sens-ram').value;
+      const hz = Number(document.getElementById('sens-hz').value);
+      const style = document.getElementById('sens-style').value;
+
+      let base = ram === 'low' ? 188 : ram === 'mid' ? 168 : 148;
+      if (hz === 90) base -= 4;
+      if (hz === 120) base -= 8;
+      if (style === 'onetap') base += 12;
+      if (style === 'sniper') base -= 14;
+
+      const clamp = v => Math.max(0, Math.min(200, Math.round(v)));
+      currentSens = {
+        general: clamp(base),
+        redDot: clamp(base - 8),
+        scope2x: clamp(base - 18),
+        scope4x: clamp(base - 28),
+        sniper: clamp(style === 'sniper' ? base - 38 : base - 52),
+        freeLook: clamp(base - 15)
+      };
+
+      localStorage.setItem('ff_pro_sens', JSON.stringify(currentSens));
+      renderSensSliders();
+      if (notify) showToast('নতুন প্রো সেন্সিভিটি প্রোফাইল তৈরি হয়েছে!');
+    }
+
+    function copySensitivity() {
+      const fire = document.getElementById('sens-fire').value;
+      const text = `🔥 Free Fire Pro Sensitivity:\n• General: ${currentSens.general}\n• Red Dot: ${currentSens.redDot}\n• 2x Scope: ${currentSens.scope2x}\n• 4x Scope: ${currentSens.scope4x}\n• Sniper Scope: ${currentSens.sniper}\n• Free Look: ${currentSens.freeLook}\n• Fire Button: ${fire}%`;
+      copyToClipboard(text, 'সেন্সিভিটি সেটিংস ক্লিপবোর্ডে কপি হয়েছে!');
+    }
+
+    function saveSensPreset() {
+      const styleText = document.getElementById('sens-style').options[document.getElementById('sens-style').selectedIndex].text.split(' ')[0];
+      const name = `${styleText} (${currentSens.general})`;
+      savedPresets.unshift({ name, values: { ...currentSens } });
+      if (savedPresets.length > 6) savedPresets.pop();
+      localStorage.setItem('ff_pro_presets', JSON.stringify(savedPresets));
+      renderPresets();
+      showToast('প্রিসেট সংরক্ষণ করা হয়েছে!');
+    }
+
+    function loadPreset(index) {
+      currentSens = { ...savedPresets[index].values };
+      localStorage.setItem('ff_pro_sens', JSON.stringify(currentSens));
+      renderSensSliders();
+      showToast(`"${savedPresets[index].name}" লোড হয়েছে!`);
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('savedPresetsList');
+      container.innerHTML = savedPresets.map((p, idx) => `
+        <button onclick="loadPreset(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-orange-500/20 border border-slate-700 hover:border-orange-500/50 text-xs text-slate-200 transition">
+          ⚡ ${p.name}
+        </button>
+      `).join('');
+    }
+
+    // ==================== TAB 2: VISUAL HUD & AIM TRAINER ====================
+    // All standard Free Fire buttons with clean icon-only glyphs (zero text labels inside buttons)
+    const hudButtonCatalog = [
+      { id: 'leftFire', name: 'Left Fire Button', tip: 'বাম ফায়ার বাটন: ড্র্যাগ না করে সোজা শট বা মুভমেন্টের সাথে ফায়ারে সহায়ক।', icon: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>`, color: 'bg-orange-600 border-orange-200', baseSize: 44 },
+      { id: 'rightFire', name: 'Right Fire Button', tip: 'রাইট ড্র্যাগ ফায়ার বাটন: উপরে ড্র্যাগ করে হেডশট নেওয়ার মূল বাটন।', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path stroke-linecap="round" d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>`, color: 'bg-orange-600 border-orange-200', baseSize: 54 },
+      { id: 'joystick', name: 'Joystick', tip: 'মুভমেন্ট জয়স্টিক: বাঁ দিকে নিচে আরামদায়ক থাম্ব রেঞ্জে রাখুন।', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>`, color: 'bg-slate-800/90 border-slate-400', baseSize: 64 },
+      { id: 'sprint', name: 'Sprint / Dash', tip: 'স্প্রিন্ট/ড্যাশ বাটন: দ্রুত দৌড়ানো ও মুভমেন্ট স্পিড ধরে রাখতে ব্যবহার করুন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>`, color: 'bg-amber-600 border-amber-200', baseSize: 38 },
+      { id: 'crouch', name: 'Crouch (বসার বাটন)', tip: 'বসার বাটন: গ্লু-ওয়াল বসানো ও কাভার নেওয়ার সময় দ্রুত ব্যবহার হয়।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>`, color: 'bg-slate-700 border-slate-300', baseSize: 38 },
+      { id: 'prone', name: 'Prone / Lie Down (শোয়ার বাটন)', tip: 'শোয়ার বাটন: ঘাস বা কাভারের আড়ালে নিজেকে আড়াল করার জন্য।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17h16M7 13l3-3 2 2 5-5"/></svg>`, color: 'bg-slate-700 border-slate-300', baseSize: 36 },
+      { id: 'jump', name: 'Jump (লাফানোর বাটন)', tip: 'লাফানোর বাটন: জাম্প-শট ও অবস্ট্যাকল পার হওয়ার জন্য হাতের নাগালে রাখুন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>`, color: 'bg-purple-600 border-purple-200', baseSize: 38 },
+      { id: 'glooWall', name: 'Gloo Wall (গ্লু-ওয়াল)', tip: 'গ্লু-ওয়াল বাটন: শত্রুর ফায়ার আটকাতে দ্রুত পৌঁছানো যায় এমন স্থানে রাখুন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4zM4 12h16M12 6v12"/></svg>`, color: 'bg-sky-600 border-sky-200', baseSize: 42 },
+      { id: 'scope', name: 'Scope / Aim', tip: 'স্কোপ বাটন: মিড ও লং রেঞ্জে একুরেট এম করার জন্য সহায়ক।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>`, color: 'bg-indigo-600 border-indigo-200', baseSize: 36 },
+      { id: 'reload', name: 'Reload', tip: 'রিলোড বাটন: ম্যাগাজিন দ্রুত রিফিল করতে পরিষ্কার স্থানে রাখুন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`, color: 'bg-slate-700 border-slate-300', baseSize: 36 },
+      { id: 'slot1', name: 'Weapon Slot 1', tip: 'প্রাইমারি অস্ত্র স্লট ১।', icon: `<span class="font-cyber text-xs font-extrabold">1</span>`, color: 'bg-slate-800 border-amber-400/70', baseSize: 34 },
+      { id: 'slot2', name: 'Weapon Slot 2', tip: 'সেকেন্ডারি অস্ত্র স্লট ২।', icon: `<span class="font-cyber text-xs font-extrabold">2</span>`, color: 'bg-slate-800 border-amber-400/70', baseSize: 34 },
+      { id: 'slot3', name: 'Melee / Grenade Slot', tip: 'মেলি বা গ্রেনেড স্লট।', icon: `<span class="font-cyber text-xs font-extrabold">3</span>`, color: 'bg-slate-800 border-amber-400/70', baseSize: 34 },
+      { id: 'medkit', name: 'Medkit / Healing', tip: 'মেডি কিট বা হিলিং আইটেম দ্রুত ব্যবহারের বাটন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 6v12m6-6H6"/></svg>`, color: 'bg-emerald-600 border-emerald-200', baseSize: 38 },
+      { id: 'grenade', name: 'Grenade / Throwable', tip: 'গ্রেনেড ও ফ্ল্যাশব্যাং নিক্ষেপের বাটন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path stroke-linecap="round" d="M12 8V4m-2 0h4"/></svg>`, color: 'bg-red-600 border-red-200', baseSize: 36 },
+      { id: 'interact', name: 'Use / Interact / Loot', tip: 'লুট, দরজা খোলা বা ইন্টারেক্ট করার বাটন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/></svg>`, color: 'bg-teal-600 border-teal-200', baseSize: 38 },
+      { id: 'bag', name: 'Bag / Backpack', tip: 'ব্যাকপ্যাক বা ইনভেন্টরি ওপেন করার বাটন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>`, color: 'bg-slate-700 border-slate-300', baseSize: 34 },
+      { id: 'activeSkill', name: 'Character Active Skill', tip: 'ক্যারেক্টার অ্যাক্টিভ স্কিল ট্রিগার বাটন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`, color: 'bg-yellow-500 border-yellow-100 text-slate-950', baseSize: 42 },
+      { id: 'petRevival', name: 'Pet / Revival / Info', tip: 'পেট, রিভাইভ বা স্ট্যাটাস/ইনফো বাটন।', icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`, color: 'bg-pink-600 border-pink-200', baseSize: 34 }
+    ];
+
+    const fingerPresetConfigs = {
+      '2finger': {
+        joystick: { x: 14, y: 74, scale: 105, opacity: 85 },
+        sprint: { x: 24, y: 58, scale: 95, opacity: 80 },
+        leftFire: { x: 26, y: 34, scale: 100, opacity: 85 },
+        rightFire: { x: 84, y: 70, scale: 118, opacity: 92 },
+        crouch: { x: 73, y: 83, scale: 102, opacity: 88 },
+        prone: { x: 63, y: 85, scale: 92, opacity: 78 },
+        jump: { x: 91, y: 47, scale: 102, opacity: 88 },
+        glooWall: { x: 22, y: 84, scale: 108, opacity: 90 },
+        scope: { x: 91, y: 28, scale: 96, opacity: 85 },
+        reload: { x: 76, y: 42, scale: 95, opacity: 85 },
+        slot1: { x: 64, y: 12, scale: 95, opacity: 85 },
+        slot2: { x: 72, y: 12, scale: 95, opacity: 85 },
+        slot3: { x: 80, y: 12, scale: 95, opacity: 85 },
+        medkit: { x: 54, y: 85, scale: 98, opacity: 85 },
+        grenade: { x: 45, y: 85, scale: 95, opacity: 82 },
+        interact: { x: 66, y: 56, scale: 96, opacity: 85 },
+        bag: { x: 88, y: 12, scale: 90, opacity: 80 },
+        activeSkill: { x: 35, y: 84, scale: 104, opacity: 90 },
+        petRevival: { x: 12, y: 14, scale: 90, opacity: 80 }
+      },
+      '3finger': {
+        joystick: { x: 14, y: 75, scale: 100, opacity: 85 },
+        sprint: { x: 24, y: 60, scale: 95, opacity: 80 },
+        leftFire: { x: 34, y: 22, scale: 105, opacity: 90 },
+        rightFire: { x: 84, y: 70, scale: 112, opacity: 92 },
+        crouch: { x: 73, y: 83, scale: 105, opacity: 90 },
+        prone: { x: 63, y: 85, scale: 90, opacity: 75 },
+        jump: { x: 91, y: 46, scale: 102, opacity: 88 },
+        glooWall: { x: 14, y: 22, scale: 118, opacity: 95 },
+        scope: { x: 91, y: 26, scale: 98, opacity: 88 },
+        reload: { x: 76, y: 40, scale: 95, opacity: 85 },
+        slot1: { x: 62, y: 12, scale: 96, opacity: 85 },
+        slot2: { x: 70, y: 12, scale: 96, opacity: 85 },
+        slot3: { x: 24, y: 22, scale: 102, opacity: 88 },
+        medkit: { x: 53, y: 85, scale: 100, opacity: 88 },
+        grenade: { x: 44, y: 85, scale: 95, opacity: 82 },
+        interact: { x: 65, y: 55, scale: 96, opacity: 85 },
+        bag: { x: 88, y: 12, scale: 90, opacity: 80 },
+        activeSkill: { x: 34, y: 84, scale: 105, opacity: 90 },
+        petRevival: { x: 12, y: 10, scale: 88, opacity: 78 }
+      },
+      '4finger': {
+        joystick: { x: 14, y: 75, scale: 100, opacity: 85 },
+        sprint: { x: 24, y: 60, scale: 95, opacity: 80 },
+        leftFire: { x: 33, y: 21, scale: 105, opacity: 90 },
+        rightFire: { x: 84, y: 71, scale: 110, opacity: 92 },
+        crouch: { x: 73, y: 83, scale: 106, opacity: 90 },
+        prone: { x: 63, y: 85, scale: 90, opacity: 75 },
+        jump: { x: 88, y: 21, scale: 114, opacity: 95 },
+        glooWall: { x: 13, y: 21, scale: 118, opacity: 95 },
+        scope: { x: 75, y: 21, scale: 110, opacity: 92 },
+        reload: { x: 76, y: 44, scale: 96, opacity: 85 },
+        slot1: { x: 54, y: 12, scale: 96, opacity: 85 },
+        slot2: { x: 62, y: 12, scale: 96, opacity: 85 },
+        slot3: { x: 23, y: 21, scale: 104, opacity: 90 },
+        medkit: { x: 53, y: 85, scale: 100, opacity: 88 },
+        grenade: { x: 44, y: 85, scale: 95, opacity: 82 },
+        interact: { x: 65, y: 56, scale: 96, opacity: 85 },
+        bag: { x: 94, y: 12, scale: 88, opacity: 78 },
+        activeSkill: { x: 34, y: 84, scale: 106, opacity: 90 },
+        petRevival: { x: 12, y: 9, scale: 88, opacity: 78 }
+      }
+    };
+
+    let activeFingerMode = localStorage.getItem('ff_pro_hud_mode') || '2finger';
+    let savedHudLayouts = JSON.parse(localStorage.getItem('ff_pro_hud_layouts') || '{}');
+    let currentHudState = {};
+    let selectedHudBtnId = 'rightFire';
+    let hudDragState = null;
+
+    function clonePreset(mode) {
+      const src = fingerPresetConfigs[mode] || fingerPresetConfigs['2finger'];
+      const copy = {};
+      Object.keys(src).forEach(k => { copy[k] = { ...src[k] }; });
+      return copy;
+    }
+
+    function initHudSelectorDropdown() {
+      const sel = document.getElementById('hudButtonSelector');
+      sel.innerHTML = hudButtonCatalog.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      sel.value = selectedHudBtnId;
+    }
+
+    function applyFingerPreset(mode, btnEl) {
+      activeFingerMode = mode;
+      localStorage.setItem('ff_pro_hud_mode', mode);
+      document.querySelectorAll('.hud-mode-btn').forEach(b => {
+        b.className = 'hud-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+      const targetBtn = btnEl || document.querySelectorAll('.hud-mode-btn')[mode === '2finger' ? 0 : mode === '3finger' ? 1 : 2];
+      if (targetBtn) targetBtn.className = 'hud-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white';
+
+      currentHudState = savedHudLayouts[mode]
+        ? JSON.parse(JSON.stringify(savedHudLayouts[mode]))
+        : clonePreset(mode);
+
+      renderHudButtons();
+      refreshHudInspector();
+      if (btnEl) showToast(`${mode.toUpperCase()} HUD লেআউট লোড হয়েছে!`);
+    }
+
+    function resetCurrentFingerPreset() {
+      currentHudState = clonePreset(activeFingerMode);
+      delete savedHudLayouts[activeFingerMode];
+      localStorage.setItem('ff_pro_hud_layouts', JSON.stringify(savedHudLayouts));
+      renderHudButtons();
+      refreshHudInspector();
+      showToast(`${activeFingerMode.toUpperCase()} ডিফল্ট পজিশনে রিসেট হয়েছে!`);
+    }
+
+    function saveCustomHudLayout() {
+      savedHudLayouts[activeFingerMode] = JSON.parse(JSON.stringify(currentHudState));
+      localStorage.setItem('ff_pro_hud_layouts', JSON.stringify(savedHudLayouts));
+      showToast(`${activeFingerMode.toUpperCase()} কাস্টম HUD ব্রাউজারে সেভ হয়েছে!`);
+    }
+
+    function renderHudButtons() {
+      const container = document.getElementById('hudNodes');
+      container.innerHTML = hudButtonCatalog.map(meta => {
+        const st = currentHudState[meta.id] || { x: 50, y: 50, scale: 100, opacity: 85 };
+        const pxSize = Math.round(meta.baseSize * (st.scale / 100));
+        const isSel = meta.id === selectedHudBtnId ? 'selected-hud' : '';
+        return `
+          <div id="hud-node-${meta.id}"
+               onmousedown="startHudDrag(event, '${meta.id}')"
+               ontouchstart="startHudDrag(event, '${meta.id}')"
+               onclick="selectHudButton('${meta.id}')"
+               style="left: ${st.x}%; top: ${st.y}%; width: ${pxSize}px; height: ${pxSize}px; opacity: ${st.opacity / 100};"
+               class="hud-btn-node ${meta.color} border-2 ${isSel}">
+            ${meta.icon}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectHudButton(id) {
+      selectedHudBtnId = id;
+      document.getElementById('hudButtonSelector').value = id;
+      document.querySelectorAll('.hud-btn-node').forEach(el => el.classList.remove('selected-hud'));
+      const activeEl = document.getElementById('hud-node-' + id);
+      if (activeEl) activeEl.classList.add('selected-hud');
+      refreshHudInspector();
+    }
+
+    function refreshHudInspector() {
+      const meta = hudButtonCatalog.find(b => b.id === selectedHudBtnId) || hudButtonCatalog[0];
+      const st = currentHudState[meta.id] || { x: 50, y: 50, scale: 100, opacity: 85 };
+      document.getElementById('hudSelectedIconBadge').innerHTML = meta.icon;
+      document.getElementById('hudSelectedTitle').textContent = meta.name;
+      document.getElementById('hudSelectedCoords').textContent = `X: ${st.x.toFixed(0)}% | Y: ${st.y.toFixed(0)}%`;
+      document.getElementById('hudSizeSlider').value = st.scale;
+      document.getElementById('hudSizeVal').textContent = `${st.scale}%`;
+      document.getElementById('hudOpacitySlider').value = st.opacity;
+      document.getElementById('hudOpacityVal').textContent = `${st.opacity}%`;
+      document.getElementById('hudSelectedTip').textContent = meta.tip;
+    }
+
+    function updateSelectedHudProp(prop, val) {
+      const num = Number(val);
+      if (!currentHudState[selectedHudBtnId]) return;
+      currentHudState[selectedHudBtnId][prop] = num;
+      if (prop === 'scale') document.getElementById('hudSizeVal').textContent = `${num}%`;
+      if (prop === 'opacity') document.getElementById('hudOpacityVal').textContent = `${num}%`;
+
+      const meta = hudButtonCatalog.find(b => b.id === selectedHudBtnId);
+      const node = document.getElementById('hud-node-' + selectedHudBtnId);
+      if (node && meta) {
+        if (prop === 'scale') {
+          const pxSize = Math.round(meta.baseSize * (num / 100));
+          node.style.width = `${pxSize}px`;
+          node.style.height = `${pxSize}px`;
+        }
+        if (prop === 'opacity') {
+          node.style.opacity = String(num / 100);
+        }
+      }
+    }
+
+    function startHudDrag(e, btnId) {
+      e.stopPropagation();
+      selectHudButton(btnId);
+      const canvas = document.getElementById('hudCanvas');
+      const rect = canvas.getBoundingClientRect();
+      hudDragState = { btnId, rect };
+      const node = document.getElementById('hud-node-' + btnId);
+      if (node) node.classList.add('dragging');
+    }
+
+    function moveHudDrag(e) {
+      if (!hudDragState) return;
+      const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+      const { btnId, rect } = hudDragState;
+      const xPct = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(8, Math.min(92, ((clientY - rect.top) / rect.height) * 100));
+
+      currentHudState[btnId].x = Number(xPct.toFixed(1));
+      currentHudState[btnId].y = Number(yPct.toFixed(1));
+
+      const node = document.getElementById('hud-node-' + btnId);
+      if (node) {
+        node.style.left = `${currentHudState[btnId].x}%`;
+        node.style.top = `${currentHudState[btnId].y}%`;
+      }
+      if (btnId === selectedHudBtnId) {
+        document.getElementById('hudSelectedCoords').textContent = `X: ${currentHudState[btnId].x.toFixed(0)}% | Y: ${currentHudState[btnId].y.toFixed(0)}%`;
+      }
+    }
+
+    function endHudDrag() {
+      if (!hudDragState) return;
+      const node = document.getElementById('hud-node-' + hudDragState.btnId);
+      if (node) node.classList.remove('dragging');
+      hudDragState = null;
+    }
+
+    window.addEventListener('mousemove', moveHudDrag);
+    window.addEventListener('mouseup', endHudDrag);
+    window.addEventListener('touchmove', moveHudDrag, { passive: true });
+    window.addEventListener('touchend', endHudDrag);
+
+    // Gloo Wall & Drag-Headshot Speed / Timing Trainer
+    let glooStartTime = 0;
+    let glooHolding = false;
+    let glooStreakCount = 0;
+    let glooBestMs = Number(localStorage.getItem('ff_pro_gloo_best')) || null;
+
+    function refreshGlooBestBadge() {
+      document.getElementById('glooBestBadge').textContent = glooBestMs ? `Best: ${glooBestMs} ms` : 'Best: -- ms';
+    }
+
+    function startGlooDragCycle() {
+      glooHolding = true;
+      glooStartTime = performance.now();
+      document.getElementById('glooStageLabel').textContent = '২. ড্র্যাগ চলছে... দ্রুত ছেড়ে গ্লু-ওয়াল বসান!';
+      document.getElementById('glooSubLabel').textContent = 'যত কম ms হবে, ওয়াল ও ড্র্যাগ গতি তত দ্রুত';
+    }
+
+    function completeGlooPlacementCycle() {
+      if (!glooHolding) return;
+      glooHolding = false;
+      const elapsed = Math.max(35, Math.round(performance.now() - glooStartTime));
+      document.getElementById('glooLastMs').textContent = `${elapsed} ms`;
+
+      let grade = 'ভালো';
+      if (elapsed <= 180) {
+        grade = 'GOD SPEED ⚡';
+        glooStreakCount++;
+      } else if (elapsed <= 320) {
+        grade = 'PRO 🔥';
+        glooStreakCount++;
+      } else {
+        grade = 'প্র্যাকটিস করুন';
+        glooStreakCount = 0;
+      }
+
+      if (!glooBestMs || elapsed < glooBestMs) {
+        glooBestMs = elapsed;
+        localStorage.setItem('ff_pro_gloo_best', String(glooBestMs));
+        refreshGlooBestBadge();
+      }
+
+      document.getElementById('glooStreak').textContent = String(glooStreakCount);
+      document.getElementById('glooGrade').textContent = grade;
+      document.getElementById('glooStageLabel').textContent = '১. আবার চেপে ধরে উপরে ড্র্যাগ করুন';
+      document.getElementById('glooSubLabel').textContent = `সর্বশেষ ড্র্যাগ-টু-গ্লু টাইমিং: ${elapsed} ms`;
+    }
+
+    // ==================== TAB 2.5: WEAPON DAMAGE & DRAG GUIDE ====================
+    const weaponCatalog = [
+      { name: 'M1887', cat: 'SMG/SG', dmg: '98–100 (Close)', range: 'Short (0–10m)', drag: 'J-Drag / Straight Up', tip: 'ক্লোজ রেঞ্জে ওয়ান-ট্যাপের জন্য সবচেয়ে জনপ্রিয় শটগান; ওভার-ড্র্যাগ এড়াতে মাঝারি গতিতে টানুন।' },
+      { name: 'MP40', cat: 'SMG/SG', dmg: '24–28 (Body)', range: 'Close–Mid (0–18m)', drag: 'Smooth Vertical Drag', tip: 'ফায়ার রেট অত্যন্ত বেশি; বুক থেকে হালকা উপরে ড্র্যাগ করলে দ্রুত নক করা যায়।' },
+      { name: 'Desert Eagle', cat: 'SMG/SG', dmg: '90+ (One-Tap)', range: 'Close–Mid (0–22m)', drag: 'Quick Flick Drag', tip: 'সিঙ্গেল শট পিস্তল; স্থির বা হাঁটতে থাকা শত্রুর মাথার নিচে এম রেখে সোজা ড্র্যাগ করুন।' },
+      { name: 'Woodpecker', cat: 'AR/MR', dmg: '48–55 (Base)', range: 'Mid–Long (15–55m)', drag: 'Tap + Slight Drag', tip: 'আর্মার পেনিট্রেশন ভালো; ২-ট্যাপ বা শর্ট বার্স্টে হেডশট নির্ভুলতা দারুণ।' },
+      { name: 'AK', cat: 'AR/MR', dmg: '37–42 (Base)', range: 'Mid (10–45m)', drag: 'Controlled Pull-Up', tip: 'রিকয়েল কিছুটা বেশি; প্রথম ২-৩টি গুলিতেই হেড বা বডি কানেক্ট করার চেষ্টা করুন।' },
+      { name: 'M4A1', cat: 'AR/MR', dmg: '28–33 (Base)', range: 'Mid–Long (15–50m)', drag: 'Steady Drag', tip: 'অত্যন্ত স্থিতিশীল AR; নতুন ও ব্যালেন্সড প্লেয়ারদের জন্য নির্ভরযোগ্য অস্ত্র।' },
+      { name: 'Groza', cat: 'AR/MR', dmg: '38–44 (Base)', range: 'Mid–Long (15–55m)', drag: 'Smooth Controlled Drag', tip: 'দূরত্ব ও ক্লোজ উভয় রেঞ্জেই শক্তিশালী; স্নাইপার বা শটগানের সাথে দারুণ মানানসই।' },
+      { name: 'AWM', cat: 'SNIPER', dmg: '150+ (Body/Head)', range: 'Long (20–90m+)', drag: 'Scope + Quick Switch', tip: 'স্কোপ অন করে দ্রুত শট ও ওয়েপন সুইচ করলে শত্রুর কাউন্টার সুযোগ কমে।' }
+    ];
+
+    function filterWeapons(cat, btnEl) {
+      document.querySelectorAll('.wpn-filter-btn').forEach(b => {
+        b.className = 'wpn-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700';
+      });
+      if (btnEl) btnEl.className = 'wpn-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white';
+
+      const items = cat === 'ALL' ? weaponCatalog : weaponCatalog.filter(w => w.cat === cat);
+      document.getElementById('weaponGrid').innerHTML = items.map(w => `
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/40 space-y-2 transition">
+          <div class="flex items-center justify-between">
+            <h3 class="font-cyber text-base font-bold text-white">${w.name}</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30">${w.cat}</span>
+          </div>
+          <div class="text-xs text-amber-300 font-semibold">ড্যামেজ: ${w.dmg}</div>
+          <div class="text-xs text-slate-400">রেঞ্জ: <span class="text-slate-200">${w.range}</span></div>
+          <div class="text-xs text-slate-400">ড্র্যাগ স্টাইল: <span class="text-emerald-400 font-semibold">${w.drag}</span></div>
+          <p class="text-xs text-slate-300 pt-1.5 border-t border-slate-800/80 leading-relaxed">${w.tip}</p>
+        </div>
+      `).join('');
+    }
+
+    // ==================== TAB 3: SQUAD & TOURNAMENT ====================
+    function renderSquad() {
+      const list = document.getElementById('squadList');
+      if (!squadMembers.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">এখনো কোনো প্লেয়ার যুক্ত করা হয়নি।</p>`;
+        return;
+      }
+      list.innerHTML = squadMembers.map((m, i) => `
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              ${m.ign}
+              <span class="text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">${m.role}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">UID: ${m.uid || 'N/A'}</div>
+          </div>
+          <button onclick="removeSquadMember(${i})" class="text-xs text-slate-400 hover:text-red-400 px-2 py-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addSquadMember() {
+      const ign = document.getElementById('sq-ign').value.trim();
+      const uid = document.getElementById('sq-uid').value.trim();
+      const role = document.getElementById('sq-role').value;
+      if (!ign) {
+        showToast('প্লেয়ারের IGN লিখুন!');
+        return;
+      }
+      squadMembers.push({ ign, uid, role });
+      localStorage.setItem('ff_pro_squad', JSON.stringify(squadMembers));
+      document.getElementById('sq-ign').value = '';
+      document.getElementById('sq-uid').value = '';
+      renderSquad();
+      showToast(`${ign} স্কোয়াডে যুক্ত হয়েছে!`);
+    }
+
+    function removeSquadMember(i) {
+      squadMembers.splice(i, 1);
+      localStorage.setItem('ff_pro_squad', JSON.stringify(squadMembers));
+      renderSquad();
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById('leaderboardBody');
+      const sorted = [...tournamentTeams].sort((a, b) => (b.placePts + b.kills) - (a.placePts + a.kills) || b.kills - a.kills);
+      tbody.innerHTML = sorted.map((t, idx) => {
+        const total = t.placePts + t.kills;
+        const badge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+          <tr class="hover:bg-slate-900/50">
+            <td class="py-2.5 px-2 font-bold text-orange-400">${badge}</td>
+            <td class="py-2.5 px-2 font-semibold text-white">${t.name}</td>
+            <td class="py-2.5 px-2 text-center text-amber-400 font-bold">${t.booyah}</td>
+            <td class="py-2.5 px-2 text-center text-slate-300">${t.placePts}</td>
+            <td class="py-2.5 px-2 text-center text-slate-300">${t.kills}</td>
+            <td class="py-2.5 px-2 text-right font-cyber font-bold text-emerald-400">${total}</td>
+            <td class="py-2.5 px-2 text-right">
+              <button onclick="deleteTourneyTeam('${t.name}')" class="text-xs text-slate-500 hover:text-red-400">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addTournamentResult() {
+      const name = document.getElementById('tm-name').value.trim();
+      const placePts = Number(document.getElementById('tm-pos').value);
+      const kills = Math.max(0, Number(document.getElementById('tm-kills').value) || 0);
+      if (!name) {
+        showToast('টিমের নাম লিখুন!');
+        return;
+      }
+      const existing = tournamentTeams.find(t => t.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.placePts += placePts;
+        existing.kills += kills;
+        if (placePts === 12) existing.booyah += 1;
+      } else {
+        tournamentTeams.push({ name, booyah: placePts === 12 ? 1 : 0, placePts, kills });
+      }
+      localStorage.setItem('ff_pro_tourney', JSON.stringify(tournamentTeams));
+      document.getElementById('tm-name').value = '';
+      document.getElementById('tm-kills').value = '';
+      renderLeaderboard();
+      showToast('ম্যাচ পয়েন্ট আপডেট হয়েছে!');
+    }
+
+    function deleteTourneyTeam(name) {
+      tournamentTeams = tournamentTeams.filter(t => t.name !== name);
+      localStorage.setItem('ff_pro_tourney', JSON.stringify(tournamentTeams));
+      renderLeaderboard();
+    }
+
+    function clearTournament() {
+      tournamentTeams = [];
+      localStorage.setItem('ff_pro_tourney', JSON.stringify(tournamentTeams));
+      renderLeaderboard();
+      showToast('পয়েন্ট টেবিল ক্লিয়ার করা হয়েছে');
+    }
+
+    function copyLeaderboard() {
+      const sorted = [...tournamentTeams].sort((a, b) => (b.placePts + b.kills) - (a.placePts + a.kills));
+      const lines = sorted.map((t, i) => `${i + 1}. ${t.name} — Total: ${t.placePts + t.kills} pts (Place: ${t.placePts}, Kills: ${t.kills})`);
+      copyToClipboard(`🏆 TOURNAMENT STANDINGS:\n${lines.join('\n')}`, 'টুর্নামেন্ট পয়েন্ট টেবিল কপি হয়েছে!');
+    }
+
+    // ==================== TAB 4: CHARACTER COMBO BUILDER ====================
+    const skillDescriptions = {
+      Tatsuya: 'চোখের পলকে সামনে ড্যাশ করে শত্রুকে চমকে দেওয়া ও কাভার নেওয়ার সেরা রাশ স্কিল।',
+      Alok: '৫ মিটার জুড়ে হিলিং অরা তৈরি করে এবং মুভমেন্ট স্পিড ১৫% পর্যন্ত বাড়িয়ে দেয়।',
+      Orion: 'সাময়িকভাবে ড্যামেজ প্রতিরোধ করে এবং কাছের শত্রুদের থেকে HP শোষণ করে।',
+      Chrono: '৮০০ ড্যামেজ প্রতিরোধী ফোর্স ফিল্ড তৈরি করে ওপেন ফিল্ডে সুরক্ষা দেয়।',
+      Wukong: 'ঝোপে রূপান্তরিত হয়ে ক্লোজ রেঞ্জে শত্রুর এম লক ভেঙে দিতে সাহায্য করে।',
+      Dimitri: 'হিলিং জোন তৈরি করে যেখানে নক হওয়া টিমমেট নিজেই রিভাইভ হতে পারে।',
+      Kelly: 'দৌড়ানোর গতি ৬% বাড়ায় এবং স্প্রিন্টের পর প্রথম শটে অতিরিক্ত ড্যামেজ দেয়।',
+      Hayato: 'নিজের HP কমার সাথে সাথে আর্মার পেনিট্রেশন বেড়ে যায়, ভেস্ট ভেদ করতে দারুণ।',
+      Moco: 'শত্রুকে গুলি লাগলে কয়েক সেকেন্ডের জন্য তার লোকেশন পুরো টিম দেখতে পায়।',
+      Jota: 'বন্দুক দিয়ে শত্রুকে আঘাত করলে এবং নক করলে তাৎক্ষণিক HP ফিরে পাওয়া যায়।',
+      Luna: 'ফায়ার রেট বাড়ায় এবং গুলি লাগার পর ফায়ার রেট মুভমেন্ট স্পিডে রূপান্তরিত হয়।',
+      Maxim: 'মেডি কিট ও মাশরুম খাওয়ার গতি উল্লেখযোগ্যভাবে বাড়িয়ে জোনের বাইরে বাঁচায়।',
+      Rafael: 'স্নাইপার ও মার্কসম্যান রাইফেলে সাইলেন্সার ইফেক্ট দেয় এবং নক শত্রু দ্রুত ব্লিড-আউট হয়।',
+      Maro: 'শত্রু যত দূরে থাকবে, গুলির ড্যামেজ তত বেশি (২৫% পর্যন্ত) বৃদ্ধি পাবে।',
+      Nairi: 'গ্লু-ওয়াল ভাঙা কঠিন করে এবং গ্লু-ওয়াল বসালে প্রতি সেকেন্ডে HP রিকভার করে।'
+    };
+
+    function renderComboSummary() {
+      const a = document.getElementById('skill-active').value;
+      const p1 = document.getElementById('skill-p1').value;
+      const p2 = document.getElementById('skill-p2').value;
+      const p3 = document.getElementById('skill-p3').value;
+
+      document.getElementById('desc-active').textContent = skillDescriptions[a] || '';
+      document.getElementById('desc-p1').textContent = skillDescriptions[p1] || '';
+      document.getElementById('desc-p2').textContent = skillDescriptions[p2] || '';
+      document.getElementById('desc-p3').textContent = skillDescriptions[p3] || '';
+    }
+
+    function applyMetaPreset(type) {
+      if (type === 'cs_rush') {
+        document.getElementById('skill-active').value = 'Tatsuya';
+        document.getElementById('skill-p1').value = 'Kelly';
+        document.getElementById('skill-p2').value = 'Hayato';
+        document.getElementById('skill-p3').value = 'Jota';
+      } else if (type === 'br_rank') {
+        document.getElementById('skill-active').value = 'Alok';
+        document.getElementById('skill-p1').value = 'Kelly';
+        document.getElementById('skill-p2').value = 'Moco';
+        document.getElementById('skill-p3').value = 'Maxim';
+      } else if (type === 'sniper_pro') {
+        document.getElementById('skill-active').value = 'Chrono';
+        document.getElementById('skill-p1').value = 'Moco';
+        document.getElementById('skill-p2').value = 'Rafael';
+        document.getElementById('skill-p3').value = 'Maro';
+      }
+      renderComboSummary();
+      showToast('মেটা কম্বো প্রিসেট প্রয়োগ করা হয়েছে!');
+    }
+
+    function copyComboBuild() {
+      const a = document.getElementById('skill-active').value;
+      const p1 = document.getElementById('skill-p1').value;
+      const p2 = document.getElementById('skill-p2').value;
+      const p3 = document.getElementById('skill-p3').value;
+      const pet = document.getElementById('skill-pet').value;
+      const load = document.getElementById('skill-loadout').value;
+      copyToClipboard(`⚡ FF Character Combo:\n• Active: ${a}\n• Passives: ${p1} + ${p2} + ${p3}\n• Pet: ${pet}\n• Loadout: ${load}`, 'ক্যারেক্টার কম্বো কপি হয়েছে!');
+    }
+
+    // ==================== TAB 5: CREATOR & CUSTOM ROOM HUB ====================
+    const roomTasks = [
+      'Limited Ammo: NO (আনলিমিটেড গ্লু-ওয়াল ও গ্রেনেড)',
+      'Character Skill: YES / NO (টুর্নামেন্ট নিয়ম অনুযায়ী যাচাই)',
+      'Fall Damage: NO (কাস্টম 1v1 এর জন্য)',
+      'Rounds: 13 (Clash Squad প্রো ম্যাচ সেটিংস)',
+      'Default Coin: 1500 (প্রথম রাউন্ড থেকেই ফুল গান কম্বো)',
+      'Gun Attributes: NO (ফেয়ার ইস্পোর্টস ব্যালেন্স)'
+    ];
+
+    let checkedTasks = JSON.parse(localStorage.getItem('ff_pro_room_checks')) || [true, false, true, true, true, false];
+
+    function renderRoomChecklist() {
+      const container = document.getElementById('roomChecklist');
+      container.innerHTML = roomTasks.map((task, idx) => `
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer hover:border-orange-500/40 transition">
+          <input type="checkbox" ${checkedTasks[idx] ? 'checked' : ''} onchange="toggleRoomCheck(${idx})" class="w-4 h-4 accent-orange-500 rounded" />
+          <span class="text-xs sm:text-sm ${checkedTasks[idx] ? 'line-through text-slate-500' : 'text-slate-200'}">${task}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleRoomCheck(idx) {
+      checkedTasks[idx] = !checkedTasks[idx];
+      localStorage.setItem('ff_pro_room_checks', JSON.stringify(checkedTasks));
+      renderRoomChecklist();
+    }
+
+    function resetRoomChecklist() {
+      checkedTasks = roomTasks.map(() => false);
+      localStorage.setItem('ff_pro_room_checks', JSON.stringify(checkedTasks));
+      renderRoomChecklist();
+    }
+
+    const titleIdeas = [
+      '"IMPOSSIBLE 1v4 CLUTCH 😱 | Grandmaster Lobby Insane Reaction | Free Fire"',
+      '"NEW SECRET SENSITIVITY ⚙️ | Every Shot Red Number | Nonstop Highlights"',
+      '"FASTEST GLOO WALL + ONE TAP ⚡ | 3-Finger Claw Handcam & HUD Settings"',
+      '"TOURNAMENT FINAL MATCH 🏆 | Last Zone Booyah Strategy | Squad Highlights"',
+      '"AWM + M1887 GOD MODE 🎯 | Zero Miss Sniper Montage | Free Fire Pro"'
+    ];
+
+    function generateVideoTitle() {
+      const rand = titleIdeas[Math.floor(Math.random() * titleIdeas.length)];
+      document.getElementById('videoTitleBox').textContent = rand;
+      showToast('নতুন ভিডিও টাইটেল তৈরি হয়েছে!');
+    }
+
+    function savePersonalNote() {
+      localStorage.setItem('ff_pro_notes', document.getElementById('personalNotes').value);
+      showToast('ব্যক্তিগত নোট সেভ হয়েছে!');
+    }
+
+    // Custom Room & Scrim Match Timer + Drop Spot Planner
+    let activeMap = 'Bermuda';
+    let mapDropSpots = JSON.parse(localStorage.getItem('ff_pro_drop_spots') || 'null') || {
+      Bermuda: [{ label: 'Bimasakti Strip', x: 52, y: 46 }, { label: 'Clock Tower', x: 38, y: 68 }],
+      Purgatory: [{ label: 'Brasilia', x: 48, y: 45 }],
+      Alpine: [{ label: 'Snowfall', x: 44, y: 36 }],
+      Nexterra: [{ label: 'Deca Square', x: 50, y: 50 }]
+    };
+
+    function selectMap(mapName, btnEl) {
+      activeMap = mapName;
+      document.getElementById('activeMapName').textContent = mapName;
+      document.querySelectorAll('.map-pill').forEach(b => {
+        b.className = 'map-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700';
+      });
+      if (btnEl) btnEl.className = 'map-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white';
+      renderMapMarkers();
+    }
+
+    function placeDropSpotMarker(e) {
+      const board = document.getElementById('tacticalMapBoard');
+      const rect = board.getBoundingClientRect();
+      const x = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1));
+      const y = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(1));
+      if (!mapDropSpots[activeMap]) mapDropSpots[activeMap] = [];
+      const spotNum = mapDropSpots[activeMap].length + 1;
+      mapDropSpots[activeMap].push({ label: `Spot #${spotNum}`, x, y });
+      localStorage.setItem('ff_pro_drop_spots', JSON.stringify(mapDropSpots));
+      renderMapMarkers();
+      showToast(`${activeMap} ম্যাপে Spot #${spotNum} যুক্ত হয়েছে!`);
+    }
+
+    function removeDropSpot(idx) {
+      mapDropSpots[activeMap].splice(idx, 1);
+      localStorage.setItem('ff_pro_drop_spots', JSON.stringify(mapDropSpots));
+      renderMapMarkers();
+    }
+
+    function renderMapMarkers() {
+      const spots = mapDropSpots[activeMap] || [];
+      document.getElementById('mapMarkersLayer').innerHTML = spots.map((s, i) => `
+        <div style="left: ${s.x}%; top: ${s.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none">
+          <span class="w-4 h-4 rounded-full bg-orange-500 border-2 border-white shadow-lg shadow-orange-500/70"></span>
+          <span class="mt-0.5 px-1.5 py-0.2 rounded bg-slate-950/90 text-[10px] font-bold text-amber-300 whitespace-nowrap">${s.label}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('dropSpotList').innerHTML = spots.map((s, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200">
+          📍 ${s.label} (${s.x}%, ${s.y}%)
+          <button onclick="removeDropSpot(${i})" class="text-slate-400 hover:text-red-400">✕</button>
+        </span>
+      `).join('');
+    }
+
+    let scrimSeconds = 12 * 60;
+    let scrimInterval = null;
+    let scrimRound = 1;
+
+    function updateScrimDisplay() {
+      const m = String(Math.floor(scrimSeconds / 60)).padStart(2, '0');
+      const s = String(scrimSeconds % 60).padStart(2, '0');
+      document.getElementById('scrimClockDisplay').textContent = `${m}:${s}`;
+      document.getElementById('scrimRoundCount').textContent = String(scrimRound);
+    }
+
+    function toggleScrimClock() {
+      const btn = document.getElementById('scrimStartBtn');
+      if (scrimInterval) {
+        clearInterval(scrimInterval);
+        scrimInterval = null;
+        btn.textContent = 'শুরু করুন';
+      } else {
+        btn.textContent = 'পজ';
+        scrimInterval = setInterval(() => {
+          if (scrimSeconds > 0) {
+            scrimSeconds--;
+            updateScrimDisplay();
+          } else {
+            clearInterval(scrimInterval);
+            scrimInterval = null;
+            btn.textContent = 'শুরু করুন';
+            showToast('স্ক্রিম / ম্যাচ টাইমার শেষ হয়েছে!');
+          }
+        }, 1000);
+      }
+    }
+
+    function nextScrimRound() {
+      scrimRound++;
+      updateScrimDisplay();
+      showToast(`রাউন্ড ${scrimRound} শুরু!`);
+    }
+
+    function resetScrimClock() {
+      clearInterval(scrimInterval);
+      scrimInterval = null;
+      scrimSeconds = 12 * 60;
+      scrimRound = 1;
+      document.getElementById('scrimStartBtn').textContent = 'শুরু করুন';
+      updateScrimDisplay();
+    }
+
+    function resetAllData() {
+      localStorage.removeItem('ff_pro_sens');
+      localStorage.removeItem('ff_pro_presets');
+      localStorage.removeItem('ff_pro_squad');
+      localStorage.removeItem('ff_pro_tourney');
+      localStorage.removeItem('ff_pro_room_checks');
+      localStorage.removeItem('ff_pro_notes');
+      localStorage.removeItem('ff_pro_hud_mode');
+      localStorage.removeItem('ff_pro_hud_layouts');
+      localStorage.removeItem('ff_pro_gloo_best');
+      localStorage.removeItem('ff_pro_drop_spots');
+      location.reload();
+    }
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSensSliders();
+      renderPresets();
+      initHudSelectorDropdown();
+      applyFingerPreset(activeFingerMode);
+      refreshGlooBestBadge();
+      filterWeapons('ALL');
+      renderSquad();
+      renderLeaderboard();
+      renderComboSummary();
+      renderRoomChecklist();
+      renderMapMarkers();
+      updateScrimDisplay();
+      document.getElementById('personalNotes').value = localStorage.getItem('ff_pro_notes') || '';
+    });
+  </script>
+</body>
+</html>
